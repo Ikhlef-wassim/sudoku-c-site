@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku, solved three ways</title>
+<meta name="description" content="Play Sudoku in the browser, or watch it solved by logic, by backtracking, or both. Ported from a first-year C project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <h1>Sudoku, solved three ways</h1>
+    <p>Fill in the grid yourself, or watch it solved by logic, by trial and error, or by both together. The solvers are a line-for-line port of a C program I wrote in my first year at university.</p>
+  </header>
+
+  <section class="workspace" aria-label="Sudoku">
+    <div class="board-col">
+      <div id="board" class="board" role="grid" aria-label="Sudoku grid"></div>
+
+      <div class="pad" aria-label="Number pad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="0" class="erase">Erase</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite">Pick a cell and type a digit.</p>
+    </div>
+
+    <div class="panel">
+      <fieldset class="grids">
+        <legend>Grid</legend>
+        <div id="grid-choice" class="grid-choice"></div>
+      </fieldset>
+
+      <div class="group">
+        <h2>Play</h2>
+        <div class="buttons">
+          <button type="button" id="hint">Show a hint</button>
+          <button type="button" id="clear">Clear my entries</button>
+          <button type="button" id="back" hidden>Back to my game</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Solve</h2>
+        <div class="buttons solve">
+          <button type="button" data-method="logic">By logic</button>
+          <button type="button" data-method="backtrack">By backtracking</button>
+          <button type="button" data-method="hybrid">Logic, then backtracking</button>
+        </div>
+        <fieldset class="speed">
+          <legend>Speed</legend>
+          <label><input type="radio" name="speed" value="slow"> Slow</label>
+          <label><input type="radio" name="speed" value="fast" checked> Fast</label>
+          <label><input type="radio" name="speed" value="instant"> Instant</label>
+        </fieldset>
+        <button type="button" id="stop" class="stop" hidden>Stop</button>
+      </div>
+
+      <dl id="stats" class="stats" hidden></dl>
+
+      <ul class="key" aria-label="Key">
+        <li><span class="ink">5</span> starting clue</li>
+        <li><span class="pencil">5</span> your move</li>
+        <li><span class="pen">5</span> solver's move</li>
+      </ul>
+    </div>
+  </section>
+
+  <article class="notes">
+    <h2>How the solvers work</h2>
+
+    <h3>By logic</h3>
+    <p>Look at every empty cell and list the digits that could go there. If only one digit fits, write it in. Repeat until a full pass through the grid changes nothing. It's fast and never guesses, but on hard grids it gets stuck with cells still empty.</p>
+
+    <h3>By backtracking</h3>
+    <p>Go through the empty cells in order. Put the smallest digit that fits in the current cell and move on. When no digit fits, clear the cell and go back to the previous one to try its next digit. It always finds the solution, but can test tens of thousands of digits on the way.</p>
+
+    <h3>Logic, then backtracking</h3>
+    <p>Fill in everything logic can, then backtrack over what's left. Every cell logic fills is a cell backtracking doesn't have to guess.</p>
+
+    <h2>Results on the four grids</h2>
+    <p>A try is one digit tested in one cell.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Grid</th><th scope="col" class="num">Clues</th><th scope="col">By logic</th><th scope="col" class="num">Backtracking tries</th><th scope="col" class="num">Hybrid tries</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">A, medium</th><td class="num">38</td><td>Solved in 4 passes</td><td class="num">577</td><td class="num">0</td></tr>
+          <tr><th scope="row">B, hard</th><td class="num">25</td><td>Stuck at once, 56 cells left</td><td class="num">81,478</td><td class="num">81,478</td></tr>
+          <tr><th scope="row">C, easy</th><td class="num">45</td><td>Solved in 2 passes</td><td class="num">234</td><td class="num">0</td></tr>
+          <tr><th scope="row">D, hard</th><td class="num">24</td><td>Solved in 14 passes</td><td class="num">16,161</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Grid D has the fewest clues, yet logic alone solves it. Grid B has one more clue, but no cell starts with only one possible digit, so logic can't even begin and backtracking does all the work.</p>
+
+    <h2>The code</h2>
+    <p>The original is a terminal program in C, written for an algorithms course. This page runs a JavaScript translation of the same functions, so the passes and tries match the C version exactly. Grids C and D are my own; A and B came with the assignment.</p>
+    <p><a href="https://github.com/Ikhlef-wassim/sudoku-c">Source code on GitHub</a></p>
+  </article>
+</main>
+<script src="sudoku.js"></script>
+</body>
+</html>
