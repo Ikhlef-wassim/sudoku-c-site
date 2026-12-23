@@ -38,8 +38,8 @@
 }
 
 
-/* Blackboard: chalk on black slate. Follows the system setting unless the
-   reader picks a theme with the button, which sets data-theme. */
+/* Blackboard: chalk on black slate. Paper is the default; the button
+   sets data-theme="dark" and the choice is remembered. */
 :root[data-theme="dark"] {
   --paper: #000;
   --rule: rgba(236, 240, 230, 0.07);
@@ -59,28 +59,6 @@
   --disabled: #75787e;
   --conflict: rgba(255, 120, 130, 0.32);
   --shadow: rgba(0, 0, 0, 0.55);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #000;
-    --rule: rgba(236, 240, 230, 0.07);
-    --rule-strong: rgba(236, 240, 230, 0.15);
-    --margin: rgba(255, 150, 160, 0.4);
-    --ink: #eef1ea;
-    --pencil: #f2d98a;
-    --pen: #ff9d9d;
-    --highlight: rgba(242, 217, 138, 0.24);
-    --highlight-strong: rgba(242, 217, 138, 0.38);
-    --text: #e6eae2;
-    --muted: #a6a9ae;
-    --select: rgba(238, 241, 234, 0.17);
-    --peer: rgba(238, 241, 234, 0.07);
-    --surface: #0e0e0f;
-    --cell-line: rgba(238, 241, 234, 0.26);
-    --disabled: #75787e;
-    --conflict: rgba(255, 120, 130, 0.32);
-    --shadow: rgba(0, 0, 0, 0.55);
-  }
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 

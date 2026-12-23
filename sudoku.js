@@ -557,11 +557,11 @@ if (typeof document !== "undefined") (function () {
     if (state.selected >= 0) cells[state.selected].focus();
   });
 
-  /* Theme: follows the system until the reader picks one */
+  /* Theme: paper by default, blackboard when the reader picks it */
   const themeBtn = $("#theme");
   const isDark = () => {
     const t = document.documentElement.dataset.theme;
-    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return t === "dark";
   };
   const showTheme = () => themeBtn.setAttribute("aria-pressed", String(isDark()));
   themeBtn.addEventListener("click", () => {
@@ -570,7 +570,6 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.setItem("sudoku-theme", next); } catch (e) { /* ignore */ }
     showTheme();
   });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme);
   showTheme();
 
   $("#hint").addEventListener("click", hint);
