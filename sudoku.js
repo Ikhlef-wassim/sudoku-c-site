@@ -226,7 +226,7 @@ if (typeof document !== "undefined") (function () {
         "Row " + (l + 1) + ", column " + (c + 1) + ", " +
         (d ? d + (state.start[i] ? ", clue" : "") : "empty"));
     }
-    board.classList.toggle("done", state.view === "play" && isCorrect(state.player));
+    $("#stamp").hidden = !(state.view === "play" && isCorrect(state.player));
   }
 
   function say(text, tone) {
@@ -250,6 +250,7 @@ if (typeof document !== "undefined") (function () {
     document.querySelectorAll(".pad button").forEach((el) => { el.disabled = running || state.view !== "play"; });
     $("#back").hidden = state.view !== "solve" || running;
     $("#stop").hidden = !running;
+    $("#lock").hidden = !running;
   }
 
   /* ---------- grid loading ---------- */
@@ -506,6 +507,19 @@ if (typeof document !== "undefined") (function () {
   $("#stop").addEventListener("click", stopSolve);
 
   /* ---------- start ---------- */
+
+  /* Keep the workspace a whole number of ruled lines tall, so the text
+     below it still sits on the lines. */
+  const workspace = $(".workspace");
+  const snap = () => {
+    workspace.style.minHeight = "";
+    workspace.style.minHeight = Math.ceil(workspace.offsetHeight / 32) * 32 + "px";
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(snap);
+    workspace.querySelectorAll(".board-col, .panel > *").forEach((el) => ro.observe(el));
+  }
+  window.addEventListener("resize", snap);
 
   buildBoard();
   buildGridChoice();

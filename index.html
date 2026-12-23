@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,6 +21,11 @@
   <section class="workspace" aria-label="Sudoku">
     <div class="board-col">
       <div id="board" class="board" role="grid" aria-label="Sudoku grid"></div>
+      <div id="stamp" class="stamp" aria-hidden="true" hidden>
+        <svg viewBox="0 0 168 104"><path d="M118 14C86 2 24 8 10 44c-12 34 46 56 98 50 40-5 62-30 52-56C150 14 112 6 74 10"/></svg>
+        <span class="grade">20/20</span>
+        <span class="note">well done</span>
+      </div>
 
       <div class="pad" aria-label="Number pad">
         <button type="button" data-digit="1">1</button>
@@ -39,7 +45,7 @@
 
     <div class="panel">
       <fieldset class="grids">
-        <legend>Grid</legend>
+        <legend>Grid <span id="lock" class="lock" hidden>(locked while solving)</span></legend>
         <div id="grid-choice" class="grid-choice"></div>
       </fieldset>
 
@@ -79,7 +85,7 @@
   </section>
 
   <article class="notes">
-    <h2>How the solvers work</h2>
+    <h2><span>How the solvers work</span></h2>
 
     <h3>By logic</h3>
     <p>Look at every empty cell and list the digits that could go there. If only one digit fits, write it in. Repeat until a full pass through the grid changes nothing. It's fast and never guesses, but on hard grids it gets stuck with cells still empty.</p>
@@ -90,7 +96,7 @@
     <h3>Logic, then backtracking</h3>
     <p>Fill in everything logic can, then backtrack over what's left. Every cell logic fills is a cell backtracking doesn't have to guess.</p>
 
-    <h2>Results on the four grids</h2>
+    <h2><span>Results on the four grids</span></h2>
     <p>A try is one digit tested in one cell.</p>
     <div class="table-wrap">
       <table>
@@ -107,7 +113,7 @@
     </div>
     <p>Grid D has the fewest clues, yet logic alone solves it. Grid B has one more clue, but no cell starts with only one possible digit, so logic can't even begin and backtracking does all the work.</p>
 
-    <h2>The code</h2>
+    <h2><span>The code</span></h2>
     <p>The original is a terminal program in C, written for an algorithms course. This page runs a JavaScript translation of the same functions, so the passes and tries match the C version exactly. Grids C and D are my own; A and B came with the assignment.</p>
     <p><a href="https://github.com/Ikhlef-wassim/sudoku-c">Source code on GitHub</a></p>
   </article>
