@@ -37,10 +37,10 @@
 }
 
 
-/* Blackboard: chalk on green slate. Follows the system setting unless the
+/* Blackboard: chalk on black slate. Follows the system setting unless the
    reader picks a theme with the button, which sets data-theme. */
 :root[data-theme="dark"] {
-  --paper: #23392f;
+  --paper: #1a1b1d;
   --rule: rgba(236, 240, 230, 0.04);
   --rule-strong: rgba(236, 240, 230, 0.085);
   --margin: rgba(255, 150, 160, 0.4);
@@ -50,18 +50,18 @@
   --highlight: rgba(242, 217, 138, 0.24);
   --highlight-strong: rgba(242, 217, 138, 0.38);
   --text: #e6eae2;
-  --muted: #a9b8ad;
+  --muted: #a6a9ae;
   --select: rgba(238, 241, 234, 0.17);
   --peer: rgba(238, 241, 234, 0.07);
-  --surface: #1c2f27;
+  --surface: #111214;
   --cell-line: rgba(238, 241, 234, 0.18);
-  --disabled: #7b8c82;
+  --disabled: #75787e;
   --conflict: rgba(255, 120, 130, 0.32);
   --shadow: rgba(0, 0, 0, 0.55);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #23392f;
+    --paper: #1a1b1d;
     --rule: rgba(236, 240, 230, 0.04);
     --rule-strong: rgba(236, 240, 230, 0.085);
     --margin: rgba(255, 150, 160, 0.4);
@@ -71,12 +71,12 @@
     --highlight: rgba(242, 217, 138, 0.24);
     --highlight-strong: rgba(242, 217, 138, 0.38);
     --text: #e6eae2;
-    --muted: #a9b8ad;
+    --muted: #a6a9ae;
     --select: rgba(238, 241, 234, 0.17);
     --peer: rgba(238, 241, 234, 0.07);
-    --surface: #1c2f27;
+    --surface: #111214;
     --cell-line: rgba(238, 241, 234, 0.18);
-    --disabled: #7b8c82;
+    --disabled: #75787e;
     --conflict: rgba(255, 120, 130, 0.32);
     --shadow: rgba(0, 0, 0, 0.55);
   }
