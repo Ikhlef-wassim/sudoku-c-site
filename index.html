@@ -8,13 +8,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<script>
+  /* Apply a saved theme before the page paints */
+  try { var t = localStorage.getItem("sudoku-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header class="intro">
-    <h1>Sudoku, solved three ways</h1>
+    <div class="title-row">
+      <h1>Sudoku, solved three ways</h1>
+      <button type="button" id="theme" class="theme" aria-pressed="false">Blackboard</button>
+    </div>
     <p>Fill in the grid yourself, or watch it solved by logic, by trial and error, or by both together. The solvers are a line-for-line port of a C program I wrote in my first year at university.</p>
   </header>
 
@@ -38,6 +45,7 @@
         <button type="button" data-digit="8">8</button>
         <button type="button" data-digit="9">9</button>
         <button type="button" data-digit="0" class="erase">Erase</button>
+        <button type="button" id="notes" class="notes-toggle" aria-pressed="false" aria-keyshortcuts="N">Pencil marks: off</button>
       </div>
 
       <p id="status" class="status" role="status" aria-live="polite">Pick a cell and type a digit.</p>

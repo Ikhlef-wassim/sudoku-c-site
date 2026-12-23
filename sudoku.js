@@ -144,6 +144,8 @@ if (typeof document !== "undefined") (function () {
     view: "play",       /* "play" or "solve"                     */
     solveV: null,       /* grid shown while/after solving        */
     selected: -1,
+    notes: new Array(81).fill(0),   /* pencil marks, bit d = digit d */
+    notesMode: false,
     hint: -1,
     current: -1,        /* cell the solver is working on          */
     run: null           /* active animation                       */
@@ -155,7 +157,7 @@ if (typeof document !== "undefined") (function () {
 
   function saveProgress() {
     try {
-      localStorage.setItem(key(state.grid), JSON.stringify({ v: state.player, moves: state.moves }));
+      localStorage.setItem(key(state.grid), JSON.stringify({ v: state.player, moves: state.moves, notes: state.notes }));
       localStorage.setItem("sudoku-grid", String(state.grid));
     } catch (e) { /* storage unavailable: progress lasts for this visit */ }
   }
@@ -214,7 +216,9 @@ if (typeof document !== "undefined") (function () {
       const peer = sel >= 0 && state.view === "play" &&
         (l === sl || c === sc || (Math.floor(l / 3) === Math.floor(sl / 3) && Math.floor(c / 3) === Math.floor(sc / 3)));
 
-      cell.textContent = d ? String(d) : "";
+      const marks = d === 0 && state.view === "play" ? state.notes[i] : 0;
+      const html = marks ? marksHtml(marks) : d ? String(d) : "";
+      if (cell.dataset.html !== html) { cell.innerHTML = html; cell.dataset.html = html; }
       cell.classList.toggle("pencil", d !== 0 && kind === "pencil");
       cell.classList.toggle("pen", d !== 0 && kind === "pen");
       cell.classList.toggle("selected", i === sel && state.view === "play");
@@ -224,9 +228,30 @@ if (typeof document !== "undefined") (function () {
       cell.classList.toggle("current", i === state.current);
       cell.setAttribute("aria-label",
         "Row " + (l + 1) + ", column " + (c + 1) + ", " +
-        (d ? d + (state.start[i] ? ", clue" : "") : "empty"));
+        (d ? d + (state.start[i] ? ", clue" : "") : "empty") +
+        (marks ? ", pencil marks " + digitsOf(marks).join(" ") : ""));
     }
     $("#stamp").hidden = !(state.view === "play" && isCorrect(state.player));
+  }
+
+  function digitsOf(mask) {
+    const out = [];
+    for (let n = 1; n <= 9; n++) if (mask & (1 << n)) out.push(n);
+    return out;
+  }
+
+  function marksHtml(mask) {
+    let h = '<span class="marks" aria-hidden="true">';
+    for (let n = 1; n <= 9; n++) h += "<i>" + (mask & (1 << n) ? n : "") + "</i>";
+    return h + "</span>";
+  }
+
+  function setNotesMode(on) {
+    state.notesMode = on;
+    const b = $("#notes");
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = "Pencil marks: " + (on ? "on" : "off");
+    document.querySelector(".pad").classList.toggle("notes-on", on);
   }
 
   function say(text, tone) {
@@ -261,6 +286,8 @@ if (typeof document !== "undefined") (function () {
     const saved = loadProgress(g);
     state.player = saved ? saved.v : state.start.slice();
     state.moves = saved ? saved.moves : 0;
+    state.notes = saved && Array.isArray(saved.notes) && saved.notes.length === 81
+      ? saved.notes : new Array(81).fill(0);
     /* never trust stored data over the clues */
     state.start.forEach((d, i) => { if (d) state.player[i] = d; });
     state.view = "play";
@@ -297,13 +324,29 @@ if (typeof document !== "undefined") (function () {
     if (state.start[i]) { say("That's a starting clue, so it can't be changed.", "bad"); flash(i); return; }
 
     if (d === 0) {
-      if (state.player[i] === 0) return;
+      if (state.player[i] === 0) {
+        if (!state.notes[i]) return;
+        state.notes[i] = 0;
+        saveProgress();
+        render();
+        say(pos + ": pencil marks erased.");
+        return;
+      }
       state.player[i] = 0;
       state.moves++;
       state.hint = -1;
       saveProgress();
       render();
       say(pos + " erased.");
+      return;
+    }
+
+    if (state.notesMode) {
+      if (state.player[i] !== 0) { say("Pencil marks go in empty cells. Erase the digit first.", "bad"); return; }
+      state.notes[i] ^= 1 << d;
+      saveProgress();
+      render();
+      say(pos + ": pencil mark " + d + (state.notes[i] & (1 << d) ? " added." : " removed."));
       return;
     }
 
@@ -316,6 +359,12 @@ if (typeof document !== "undefined") (function () {
 
     state.player[i] = d;
     state.moves++;
+    state.notes[i] = 0;
+    for (let k = 0; k < 81; k++) {
+      const kl = Math.floor(k / 9), kc = k % 9, il = Math.floor(i / 9), ic = i % 9;
+      if (kl === il || kc === ic || (Math.floor(kl / 3) === Math.floor(il / 3) && Math.floor(kc / 3) === Math.floor(ic / 3)))
+        state.notes[k] &= ~(1 << d);
+    }
     if (state.hint === i) state.hint = -1;
     saveProgress();
     render();
@@ -347,6 +396,7 @@ if (typeof document !== "undefined") (function () {
   function clearEntries() {
     if (state.moves > 0 && !window.confirm("Clear all your digits from grid " + GRIDS[state.grid].letter + "?")) return;
     state.player = state.start.slice();
+    state.notes = new Array(81).fill(0);
     state.moves = 0;
     state.hint = -1;
     saveProgress();
@@ -487,6 +537,7 @@ if (typeof document !== "undefined") (function () {
       if (state.view === "play") select(i + moves[e.key]);
       return;
     }
+    if (e.key === "n" || e.key === "N") { e.preventDefault(); setNotesMode(!state.notesMode); return; }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); if (state.selected < 0) select(i); enter(Number(e.key)); return; }
     if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); enter(0); }
   });
@@ -500,6 +551,27 @@ if (typeof document !== "undefined") (function () {
 
   document.querySelectorAll("[data-method]").forEach((b) =>
     b.addEventListener("click", () => startSolve(b.dataset.method)));
+
+  $("#notes").addEventListener("click", () => {
+    setNotesMode(!state.notesMode);
+    if (state.selected >= 0) cells[state.selected].focus();
+  });
+
+  /* Theme: follows the system until the reader picks one */
+  const themeBtn = $("#theme");
+  const isDark = () => {
+    const t = document.documentElement.dataset.theme;
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  };
+  const showTheme = () => themeBtn.setAttribute("aria-pressed", String(isDark()));
+  themeBtn.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("sudoku-theme", next); } catch (e) { /* ignore */ }
+    showTheme();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme);
+  showTheme();
 
   $("#hint").addEventListener("click", hint);
   $("#clear").addEventListener("click", clearEntries);
